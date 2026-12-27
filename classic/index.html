@@ -1,0 +1,83 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Мінск • Рэвалюцыйная</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#172423;color:white;font:15px Arial,sans-serif}canvas{position:absolute;width:100%;height:100%}header,aside,button,#hint{background:#112626ee;border:1px solid #ffffff44;border-radius:18px;padding:13px 17px;position:fixed}header{top:14px;left:12px;font-weight:bold}small{display:block;color:#cdf590;font:bold 10px monospace;letter-spacing:2px;margin-bottom:5px}aside{right:12px;top:14px;text-align:right}b{font-size:21px}button{width:56px;height:56px;bottom:36px;font:bold 25px Arial;color:white;padding:0;cursor:pointer}button:active,.on{background:#cdf590;color:#122}#hint{bottom:110px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px}a{position:fixed;bottom:4px;left:8px;color:white;background:#112626bc;padding:3px;font-size:10px}#bar{height:4px;background:#cdf590;position:fixed;top:0}
+</style>
+<canvas></canvas><header><small>МІНСК　/　01</small>вул. Рэвалюцыйная</header><aside><b>0</b> км/ч<div id="dist"></div></aside><div id="bar"></div>
+<button style="left:12px" id="Left">←</button><button style="left:74px" id="Right">→</button><button style="right:74px" id="Down">↓</button><button style="right:12px;color:#162728;background:#cdf590" id="Up">↑</button><button style="right:14px;width:40px;height:40px;top:94px" id="reset">↻</button><div id="hint">Держи ↑ для разгона · ↓ тормоз</div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL · стилизация</a>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d',{alpha:false,willReadFrequently:true}),keys={},$=id=>document.getElementById(id)
+let W,H,F,X,Y,x=0,z=0,v=0,s=0,last=0,phase=0,dirty=true
+onresize=()=>{let d=Math.min(1.6,devicePixelRatio);W=c.width=innerWidth*d;H=c.height=innerHeight*d;F=Math.min(W*.86,H*.84);dirty=true};onresize()
+function restart(){x=z=v=s=phase=0;dirty=true}
+$('reset').onclick=restart
+function key(k,b){keys[k]=b;$(k)?.classList.toggle('on',b)}
+for(const k of ['Up','Down','Left','Right']){
+ let el=$(k);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);key(k,1)};el.onlostpointercapture=()=>key(k,0)
+}
+onkeydown=onkeyup=e=>{let k=({KeyW:'Up',KeyS:'Down',KeyA:'Left',KeyD:'Right'})[e.code]||e.code.replace('Arrow','');if(e.code=='KeyR')restart();if(['Up','Down','Left','Right'].includes(k)){e.preventDefault();key(k,e.type=='keydown'?1:0)}}
+onblur=()=>Object.keys(keys).forEach(k=>key(k,0))
+function P(a,h,d){let f=F/Math.max(.21,d-z);return [X+(a-x)*f,Y+(1.64-h)*f]}
+function poly(color,...pts){g.fillStyle=color;g.beginPath();for(let p of pts)g.lineTo(...p);g.closePath();g.fill()}
+function face(a,b,d,l,h,col){if(d<=z+.2)return;poly(col,P(a,l,d),P(b,l,d),P(b,h,d),P(a,h,d))}
+function wall(a,d,e,l,h,col){if(e<=z+.2)return;poly(col,P(a,l,d),P(a,l,e),P(a,h,e),P(a,h,d))}
+function floor(a,b,d,e,h,col){poly(col,P(a,h,d),P(b,h,d),P(b,h,e),P(a,h,e))}
+function render(){
+ X=W*.5-s*F*.085;Y=H*.464+Math.sin(phase*2)*v*.0008*H
+ let sky=g.createLinearGradient(0,0,0,Y);sky.addColorStop(0,'#69bcdb');sky.addColorStop(1,'#fff3cc');g.fillStyle=sky;g.fillRect(0,0,W,H)
+ g.fillStyle='#968d80';g.fillRect(0,Y,W,H)
+ for(let i=0;i<18;i++)face(i-9,i-7,139,0,7+4*Math.cos(i*8),'#9aa6a1')
+ for(let j=0;j<3;j++){let a=j*8-12;face(a,a+8,132,0,8,'#eed8af');poly('#856059',P(a,8,132),P(a+4,11,132),P(a+8,8,132));for(let i=1;i<8;i+=2)for(let h of [1,5])face(a+i,a+i+1,132,h,h+2,'#566772')}
+ for(let i=Math.floor(z*3)+105;i>=Math.floor(z*3);i--){let d=i/3;floor(-3.4,3.4,d,d+.019,0,'#786f65');for(let j=-6;j<6;j++){let a=.57*j+(i%2)*.28;floor(a,a+.55,d+.018,d+.334,0,['#a99e8d','#a29787','#b4a997','#ada598'][Math.abs(i*37+j*17+i*j)%4])}}
+ for(let r of [-1,1]){
+ floor(3.25*r,12*r,z,135,.1,'#d6c7ae');wall(3.25*r,z,135,0,.1,'#685e57')
+ for(let i=Math.ceil(z);i<z+40;i++)floor(3.25*r,9*r,i,i+.025,.1,'#ae9f8b')
+ floor(3.25*r,3.59*r,z,134,.11,'#f2e0c5')
+ }
+ floor(-8,-1.3,z,133,.12,'#25345042')
+ for(let [r,d,e,A,n,col,num] of [[1,89,130,6,2,'#efc58d',14],[-1,94,128,7,3,'#b1aca2',7],[1,68,89,6,2,'#f4dfa9',10],[-1,54,94,11.6,6,'#b5a398',5],[1,50,68,6,4,'#e7a087',8],[1,32,50,5.4,2,'#a5c7bc',6],[-1,2,54,7.4,2,'#bc9d86',3],[1,-3,32,5,2,'#f6d090',4]]){
+ let a=A*r,h=n*3.4+.6,w=(l,t,C,D=d,E=e,o=0)=>wall(a-r*o,D,E,l,t,C)
+ face(a,a+r*12,d,0,h,'#ab7963');face(a,a+r*12,d,h,h+1.7,'#694d46')
+ w(0,h,col);w(h,h+2,'#79534c');w(.1,.58,'#786d66');w(h-.36,h,'#fff1d4',d,e,.12)
+ let count=Math.round((e-d)/3.35),gap=(e-d)/count
+ for(let k=n-1;k>=0;k--){
+ let y=.87+3.4*k;w(y-.45,y-.3,'#f5e6c8')
+ for(let i=count-1;i>=0;i--){
+ let m=d+gap*(i+.5);if(m<z-1.5)break
+ let door=!k&&i%5==1
+ w(door?.1:y-.13,y+2.22,'#fff2d8',m-.89,m+.89)
+ w(door?.1:y,y+2.05,'#354854',m-.72,m+.72)
+ w(y+.1,y+1.92,door?'#b47b48':(i+k)%3?'#74919a':'#edc086',m-.61,m+.61)
+ w(y,y+2,'#eee3cd',m-.04,m+.04);w(y+1.35,y+1.43,'#eee3cd',m-.7,m+.7)
+ w(y-.16,y-.03,'#fff5db',m-.96,m+.96,.12)
+ if(door){for(let j=0;j<8;j++){let D=m-1.45+j*.36;poly(j%2?'#f9ddb0':'#a53e32',P(a,3.28,D),P(a,3.28,D+.37),P(a-r,2.85,D+.37),P(a-r,2.85,D));w(2.65,2.86,j%2?'#ffeac9':'#95342a',D,D+.37,1)}
+ if(m>z+1){let [u,b]=P(a-r*1.15,3.42,m);g.font='bold '+F*.24/(m-z)+'px Arial';g.textAlign='center';face(a-r*1.84,a-r*.46,m,3.3,3.77,'#163e39');g.fillStyle='#ffe8ac';g.fillText(i%2?'КАВА':'№ '+num,u,b)}}
+ }
+ }
+ }
+ for(let i=15;i>0;i--){
+ let d=i*8;if(d<=z+.4)continue
+ let a=i%2?3.98:-4.3
+ face(a-.08,a+.08,d,.1,3.65,'#203736');face(a-.19,a+.19,d,.1,.6,'#273d39');face(a-.29,a+.29,d,3.56,4.28,'#233837');face(a-.21,a+.21,d,3.63,4.2,'#ffedac');poly('#192f31',P(a-.42,4.25,d),P(a+.42,4.25,d),P(a,4.6,d))
+ a=-a;face(a-.14,a+.14,d,.1,3.75,'#694834')
+ for(let j=0;j<17;j++){let [u,b]=P(a+Math.sin(j*7)*1.07,4.3+Math.cos(j*3)*1.45,d);g.fillStyle=['#385c42','#538044','#86a644','#afbf58'][j%4];g.beginPath();g.arc(u,b,(.67+.22*Math.sin(j))*F/(d-z),0,7);g.fill()}
+ }
+ let L=Math.min(W,H*1.2);g.save();g.translate(W/2,H*.925);g.scale(L,L);g.rotate(s*.08)
+ function tube(color,width,...pts){g.beginPath();for(let p of pts)g.lineTo(...p);g.lineJoin=g.lineCap='round';g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+ for(let r of [-1,1]){
+ tube('#182729',.005,[0,.085],[r*.135,-.12],[r*.23,-.087])
+ let p=[[0,.015],[r*.12,.009],[r*.2,-.05],[r*.34,-.03]]
+ tube('#182729',.029,...p);tube('#819299',.012,...p);tube('#273332',.048,p[2],p[3]);tube('#e49d56',.009,[r*.214,-.049],[r*.224,-.047])
+ }
+ tube('#1e3034',.044,[0,0],[0,.22]);g.fillStyle='#14232a';g.fillRect(-.05,-.039,.1,.086);g.fillStyle='#d2ebad';g.fillRect(-.041,-.03,.082,.064);g.fillStyle='#172929';g.font='bold 0.04px monospace';g.textAlign='center';g.fillText(Math.round(v*3.6),0,.017);g.restore()
+ $('dist').textContent=Math.floor(z)+' / 90 м';document.querySelector('b').textContent=Math.round(v*3.6);$('bar').style.width=z/90*100+'%'
+ $('hint').hidden=z>0&&z<90;$('hint').textContent=z>=90?'Финиш!  ↻  Ещё раз':'Держи ↑ для разгона · ↓ тормоз'
+}
+function tick(t){
+ let dt=Math.min(.1,(t-last)/1000);last=t
+ if(dirty||v||keys.Up||Math.abs(s)>.001){
+ v=Math.max(0,Math.min(7,v+dt*(keys.Down?-7:keys.Up?3:-1.5)));s+=(((keys.Right||0)-(keys.Left||0))-s)*dt*7
+ x=Math.max(-2.65,Math.min(2.65,x+s*v*dt*.5));z=Math.min(90,z+dt*v);phase+=v*dt*3;if(z>=90)v=0;render();dirty=false
+ }
+ requestAnimationFrame(tick)
+}requestAnimationFrame(tick)
+</script></html>
