@@ -1,0 +1,215 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Жывы Мінск · Гарадскія гісторыі</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none;-webkit-touch-callout:none}body{margin:0;background:#223637;color:white;font:14px system-ui}canvas{position:fixed;width:100%;height:100%}#hud,header,#note{pointer-events:none}header,button,#note,a{position:fixed;background:#10252bec;border:1px solid #ffffff45;border-radius:18px;padding:12px;color:white;box-shadow:0 3px 9px #0012}header{left:12px;top:14px;font-weight:650}small{display:block;letter-spacing:.12em;color:#d9f69e;margin-bottom:4px}button{font:bold 25px Arial;width:54px;height:54px;bottom:max(32px,env(safe-area-inset-bottom));cursor:pointer}button:active{background:#d9f69e;color:#172827}#note{left:50%;transform:translateX(-50%);top:95px;font-size:13px;white-space:nowrap;padding:8px 13px}a{bottom:3px;left:7px;font-size:11px;padding:3px 8px}#again,#front{top:15px;right:10px;width:45px;height:45px;padding:0}#front{right:59px;font-size:15px;width:70px}#read{display:block;font-weight:400;font-size:12px;margin-top:2px}@media(max-height:500px){#note{top:5px}header{font-size:12px}}
+#jump,#day{top:70px;height:34px;padding:0;font:600 13px system-ui;right:10px;width:66px}#jump{right:80px;width:72px}#note{top:112px;pointer-events:none}a{font-size:10px}#meter{position:fixed;top:0;height:4px;background:#c8fa8d}@media(max-height:500px){#note{top:8px;max-width:40%;white-space:normal;text-align:center}} #next{top:70px;right:158px;width:67px;height:34px;padding:0;font:600 13px system-ui;background:#d9f69e;color:#172827} @media(max-width:390px){header{padding:8px;font-size:12px}#next,#jump,#day{top:81px}#note{top:123px}} @media(max-height:500px){#note{top:auto;bottom:38px;max-width:38%}}#details{top:70px;right:231px;width:75px;height:34px;padding:0;font:600 13px system-ui;background:#ffe3ac;color:#282316}
+#note{font-size:12px;padding:6px 10px;opacity:.92}button{ -webkit-tap-highlight-color:transparent }
+@media(max-width:390px){#details{top:81px}}
+@media(max-height:500px){#details,#next,#jump,#day{top:60px;height:29px}#note{bottom:7px;left:auto;right:8px;transform:none;max-width:60%;font-size:10px;padding:3px 7px}header{padding:7px 11px}a{font-size:9px}#again,#front{height:39px}}
+body.quiet>*:not(#game){visibility:hidden}#hud,header,#note{pointer-events:none} @media(max-height:500px){#note{display:none}a{max-width:85%;white-space:nowrap}} #cafe{top:15px;right:135px;background:#9c2034;color:white;width:65px;height:45px;padding:0;font:600 14px system-ui;border-color:#f5d195}
+@media(max-width:370px){#front{width:56px;font-size:13px}#cafe{right:120px;width:54px;font-size:13px}header{font-size:11px;left:4px}#read{font-size:10px}}
+@media(max-height:500px){#cafe{height:39px}}#stick{
+ position:fixed;left:50%;transform:translateX(-50%);bottom:calc(38px + env(safe-area-inset-bottom,0px));
+ width:76px;height:76px;border-radius:50%;touch-action:none;cursor:grab;
+ background:radial-gradient(circle,#152b31cc 58%,#172c32ec 60%);
+ border:1px solid #f0ffec91;box-shadow:0 3px 12px #08111344,inset 0 0 0 4px #ffffff10;
+ -webkit-tap-highlight-color:transparent
+}
+#stick>*{pointer-events:none;position:absolute;left:50%;top:50%}
+#knob{
+ margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;
+ width:54px;height:54px;background:linear-gradient(#edffbf,#bbee79);
+ color:#173036;border:1px solid #f4ffd6;box-shadow:0 3px 7px #08121680,inset 0 -3px #7aa64944;
+ transition:transform .17s ease-out
+}
+#tether{
+ margin:-3px 0 0 -3px;width:6px;height:6px;transform-origin:center;
+ background:#dafa9c;box-shadow:0 0 0 2px #152b3190;border-radius:6px;
+ opacity:0
+}
+#stick.moving{cursor:grabbing;background:#10252ba8}
+#stick.moving #knob{transition:none}
+#stick.moving #tether{opacity:1}
+#stick::before,#stick::after{
+ content:"";position:absolute;top:50%;width:8px;height:8px;border:solid #fff;
+ border-width:2px 2px 0 0;filter:drop-shadow(0 1px 2px #142326);
+ opacity:.85
+}
+#stick::before{left:-15px;transform:translateY(-50%) rotate(-135deg)}
+#stick::after{right:-15px;transform:translateY(-50%) rotate(45deg)}
+#stick.moving::before,#stick.moving::after{opacity:0}
+body>a{max-width:calc(100% - 14px);bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+@media(max-height:500px){
+ #stick{bottom:calc(16px + env(safe-area-inset-bottom,0px));width:68px;height:68px}
+ body>a{max-width:calc(50% - 58px);white-space:normal}
+}
+[hidden],body:not(.inside) #lounge,body.inside>button,body.inside>header,body.inside>#note,body.inside>#meter,body.inside>a{display:none!important}
+#lounge button,#enter{position:static;width:auto;height:auto;padding:12px 18px;font:650 15px system-ui;border-radius:24px;cursor:pointer}
+#enter,#offer{background:#692536;color:#fff3cf;border:1px solid #f6cf91}
+#enter{position:fixed;bottom:calc(145px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);white-space:nowrap}
+#lounge .crest,#lounge #outside{position:fixed;top:max(12px,env(safe-area-inset-top));bottom:auto;background:#202720ec;color:#f9f0dd}
+.crest{left:11px;padding:9px 16px;border-radius:15px;text-align:center;pointer-events:none}
+.crest i,#card em{font:italic 26px Georgia,serif}
+.crest small{margin:4px 0 1px;font-size:9px;color:#f3d192}
+#outside{right:12px}
+#progress{position:fixed;left:50%;transform:translateX(-50%);top:calc(74px + max(12px,env(safe-area-inset-top)));font-size:12px;background:#1b2821da;padding:7px 13px;border-radius:16px;text-align:center;width:max-content;max-width:90%;pointer-events:none}
+#actions{position:fixed;display:flex;gap:9px;left:50%;transform:translateX(-50%);bottom:calc(37px + env(safe-area-inset-bottom));white-space:nowrap}
+#stick:not([hidden])~#lounge #actions{bottom:calc(139px + env(safe-area-inset-bottom))}
+#card{position:fixed;inset:0;display:grid;place-items:center;background:#16201caf}
+#card div{box-shadow:0 12px 52px #130e0c55;background:#fff7e7;color:#391c1c;text-align:center;width:min(90vw,338px);padding:25px;border-radius:22px}
+#card em{color:#792438}#card h2{font:23px Georgia,serif;margin:12px auto 21px}
+#card button{display:block;width:100%;margin:7px 0;font-weight:550;background:#fffdfa;color:#332122;text-align:left;box-shadow:none;border:1px solid #68293345;border-radius:10px}
+#card button:active{background:#e0caaa}#card b{float:right}
+#card small{color:#705e52;font-size:11px;letter-spacing:.03em;margin-top:16px}
+#card #cancelOrder{background:transparent;border:none;text-align:center;margin-bottom:0;padding:7px;color:#762636}
+@media(max-height:510px){
+ #lounge .crest{padding:5px 10px}#progress{top:12px;max-width:42%;font-size:11px}
+ #card div{padding:9px 19px}#card h2{margin:3px auto 8px;font-size:19px}#card small{margin:6px auto}#card button{padding:8px 14px;margin:5px 0}
+ #stick:not([hidden])~#lounge #actions,#enter{bottom:28px;left:auto;right:12px;transform:none}
+}
+#mary{bottom:calc(57px + env(safe-area-inset-bottom));left:12px;width:82px;height:41px;padding:0;background:#ffdf9e;color:#2e271d;font:650 15px system-ui}
+#portal,#cathedral button,#album button{height:auto;width:auto;font:600 14px system-ui;padding:10px 15px;white-space:nowrap}
+#portal,#sit{left:50%;transform:translateX(-50%);bottom:calc(146px + env(safe-area-inset-bottom));color:#fff6dd;background:#613e2c;border:1px solid #e7c284}
+#cathedral{display:none}body.church #cathedral{display:block}body.church #lounge{display:none!important}
+#tablet,#exitChurch,#stops{position:fixed;top:max(13px,env(safe-area-inset-top));bottom:auto}
+#tablet{left:11px;color:#fff6ea;background:#312521e8;padding:10px 13px;border-radius:15px;pointer-events:none;font:18px Georgia,serif}
+#tablet small{font:9px system-ui;letter-spacing:.1em;color:#ffd98e}
+#exitChurch{right:11px}
+#stops{left:50%;transform:translateX(-50%);top:calc(68px + max(13px,env(safe-area-inset-top)));display:flex;gap:5px}
+#stops button,#album button{position:static;padding:9px 12px;background:#302623e3}
+#stops #photos{color:#402c22;background:#ffdf9e}
+#album{padding:12px;background:#211c1a;color:#fff3de;width:min(96vw,660px);max-height:98dvh;border:none;border-radius:18px}
+#album::backdrop{background:#15100df7}#album img{object-fit:contain;width:100%;height:calc(95dvh - 139px);max-height:810px}
+#album div{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 0}
+#album a{position:static;background:none;color:#ffdc9c;text-decoration:underline;border:0;padding:0;font:inherit}#credit{text-align:center;font-size:12px}#album[open] img{height:calc(94dvh - 145px)}
+@media(max-height:510px){
+ #mary{bottom:34px}
+ #portal,#cathedral #sit{left:auto;right:14px;transform:none;bottom:30px}
+ #stops{top:12px}#tablet small{display:none}#tablet{font-size:14px}
+}
+@media(max-width:660px) and (max-height:510px){#stops{top:60px}}
+@media(max-width:350px){#stops button,#cathedral #exitChurch{font-size:13px;padding:9px}#tablet{font-size:16px}}
+#stick *{pointer-events:none}
+#trip {right:12px;bottom:calc(57px + env(safe-area-inset-bottom));height:42px;width:97px;padding:0 9px;font:650 15px system-ui;background:#dbf7ad;color:#143535}
+#itinerary{padding:21px;background:#142e32;border:1px solid #fff4;color:#fffbec;width:min(384px,93vw);max-height:94dvh;border-radius:23px;overflow:auto;touch-action:pan-y;box-shadow:0 12px 48px #091f2a66}
+#itinerary::backdrop{background:#02131a99}
+#itinerary button{position:static;width:100%;height:auto;padding:13px 11px;margin-top:6px;text-align:left;background:#244449;border-radius:12px;font:600 15px system-ui;touch-action:pan-y}
+#itinerary .triphead{font-size:10px;letter-spacing:.145em;line-height:30px;color:#dbf7ad}
+#itinerary #backTrip{float:right;width:32px;margin:0;padding:0;text-align:center;font-size:23px;line-height:30px}
+#itinerary h2{font:30px Georgia,serif;margin:5px 0 14px}
+#itinerary #circuit{background:#dbf7ad;color:#142e32}
+#itinerary span{float:right;font-size:12px;opacity:.82;line-height:20px}
+#itinerary #oldTrip{background:transparent}
+header{max-width:calc(100% - 219px)}
+#place{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#read{white-space:nowrap}
+@media(max-width:370px){header{max-width:calc(100% - 184px)}#trip{width:83px;font-size:13px}#read{font-size:9px}}
+@media(max-height:510px){#trip{bottom:34px}#itinerary button{padding:8px 11px;margin-top:4px}#itinerary h2{display:none}#itinerary{padding:12px}#portal:not([hidden])~#trip,#enter:not([hidden])~#trip{bottom:82px}}
+#again,#jump,#details,#next,#mary,#cafe,#day{display:none}
+header{max-width:calc(100vw - 196px);top:12px;border-radius:16px;font-size:13px;padding:10px 12px}
+header small{color:#f4ce85;font:700 9px system-ui;letter-spacing:.19em}
+#front{right:117px;top:12px;height:41px;font-size:13px;background:#10252be0}
+.pill,#trip{font:650 14px system-ui;height:42px;width:auto;padding:0 14px;background:#10292fec;border-radius:21px;white-space:nowrap}
+#life{right:10px;top:12px;background:#f9db94;color:#2c2919}
+#task{top:91px;bottom:auto;left:12px;font:600 13px system-ui;max-width:94vw;text-overflow:ellipsis;overflow:hidden;background:#163739ec;border-left:4px solid #f9ce7e;height:36px}
+#note{top:auto;bottom:calc(202px + env(safe-area-inset-bottom));max-width:95vw;overflow:hidden;text-overflow:ellipsis;font-size:11px;opacity:.86}
+#chat,#travel{left:10px;bottom:calc(56px + env(safe-area-inset-bottom))}
+#chat{bottom:calc(105px + env(safe-area-inset-bottom));background:#ffe4ac;color:#302612;height:35px;font-size:12px}
+#travel,#trip{background:#dcf4b2;color:#122929}
+#trip{right:10px}
+#indoor{display:none}body.inside #indoor{display:block}
+#visit{bottom:calc(60px + env(safe-area-inset-bottom));left:8px;background:#ffde9a;color:#2f2b21;font-size:13px}
+body:has(#card:not([hidden])) #indoor,body:has(#album[open]) #indoor{display:none}
+#toast{position:fixed;bottom:29%;max-width:90%;left:50%;transform:translateX(-50%);padding:11px 16px;pointer-events:none;border-radius:16px;color:#fcf1d8;background:#163c3b;box-shadow:0 9px 20px #102c3533;width:max-content}
+#book{color:#163437;background:#f9f4e7;padding:0;border:none;width:min(438px,95vw);max-height:min(90dvh,770px);border-radius:22px;box-shadow:0 22px 70px #06201d55;line-height:1.45}
+#book,#book *{touch-action:pan-y}
+#book::backdrop{background:#061e2480;backdrop-filter:blur(3px)}
+#book .mast{display:flex;align-items:center;color:#ffdfa5;background:#15393a;gap:12px;padding:12px 15px;position:sticky;top:0;z-index:3}
+#book strong{font:750 12px system-ui;letter-spacing:.16em}
+#cash{margin-left:auto;color:#e1f9ba;font-size:13px}
+#book button{position:static;width:100%;height:auto;padding:12px 14px;border-radius:13px;background:#fffdf7;border:1px solid #15393a22;color:#163437;font:600 14px system-ui;text-align:left;box-shadow:none;display:block;margin-top:7px}
+#book #dismiss{width:34px;padding:0;text-align:center;margin:0;color:white;background:#ffffff18;font-size:23px;line-height:32px}
+#tabs,#book .pair{display:flex;gap:6px}
+#tabs{padding:5px 12px 0}
+#book #tabs button{font-size:12px;text-align:center;padding:9px 1px;background:transparent;border:none}
+#book #tabs button.sel{background:#dce7d3}
+#book button.hot,#book button:active{background:#195751;color:white}
+#book span.tag{float:right;font:500 12px system-ui;opacity:.8;padding-top:2px}
+#paper{padding:15px 19px 22px}
+#paper h2{font:normal 29px/1.08 Georgia,serif;margin:6px 0 13px;letter-spacing:-.025em}
+#paper p{margin:9px 0 14px;font-size:14px;line-height:1.5}
+#paper small{color:#8f4924;letter-spacing:.13em;font:700 11px system-ui;text-transform:uppercase}
+#paper blockquote{padding:14px 15px;margin:12px 0 16px;background:#e0ecdd;font:18px/1.35 Georgia;border-radius:0 16px 16px 16px}
+#paper svg,#paper img{display:block;width:100%;border-radius:13px;margin:8px 0 14px;max-height:33dvh;object-fit:contain}
+#paper input{box-sizing:border-box;padding:12px 13px;background:white;color:#143133;border:1px solid #113b3340;border-radius:12px;width:100%;font:16px system-ui;user-select:text}
+#paper details{margin-bottom:12px}
+#paper summary{cursor:pointer;font-size:13px}
+#paper .caption{color:#546868;font-size:12px}
+@media(max-height:510px){#task{top:12px;left:50%;transform:translateX(-50%);max-width:36vw;font-size:11px}#chat{bottom:84px}#travel,#trip{bottom:32px}#portal:not([hidden])~#trip,#enter:not([hidden])~#trip{bottom:84px}#visit{bottom:80px}#book .mast{padding:5px 15px}#book h2{font-size:23px}#paper{padding-top:8px}}
+@media(max-width:640px) and (max-height:510px){#task{top:75px;left:12px;transform:none;max-width:69vw}}
+@media(max-width:365px){#front{width:55px;font-size:12px;right:103px}.pill,#trip{font-size:12px;padding:0 10px}#read{font-size:9px}header{max-width:calc(100% - 177px)}#chat{font-size:11px}}
+#nearby{right:10px;bottom:calc(105px + env(safe-area-inset-bottom));height:35px;background:#153839;color:#ffdfaa;font-size:12px}
+@media(max-height:510px){#nearby{bottom:84px}}
+#book .pair button{min-width:0;text-align:center;padding-left:5px;padding-right:5px}
+#book button{min-height:36px}
+#toast{bottom:36%;z-index:4}
+#front{right:121px}
+@media(max-width:365px){#front{right:101px}}
+</style>
+<canvas id="game"></canvas><canvas id="hud"></canvas>
+<header><small>ЖЫВЫ МІНСК</small><span id="place">Рэвалюцыйная</span><span id="read"></span></header><button id="front">Прямо</button><button id="again">↻</button>
+<div id="stick" role="group" aria-label="Джойстик велосипеда. Тяни вверх для разгона, в стороны для поворота. Отпусти для остановки.">
+ <span id="tether"></span>
+ <span id="knob"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 8-8 8 8M13 5v17"/></svg></span>
+</div><div id="note">Загрузка улицы…</div>
+<button id="cafe">Кафе</button><button id="details">Детали</button><button id="next">Дома</button><button id="jump">Угол</button><button id="day">Вечер</button><div id="meter"></div><a href="streets-fcc87f0e9672/sources.html">Фото Liashko, Cherryyyxxx · © OpenStreetMap contributors · Источники</a>
+<button id="enter" hidden>Войти в Le Gosse　→</button>
+<button id="mary">Костёл</button><button id="portal" hidden>Войти в костёл　→</button>
+<section id="cathedral">
+ <div id="tablet"><small>ПЛОЩАДЬ СВОБОДЫ, 9</small><span id="caption"></span></div>
+ <button id="exitChurch">На площадь ↗</button>
+ <div id="stops"><button id="altarView">Алтарь</button><button id="vaultView">Своды</button><button id="pipes">Орган</button><button id="photos">Фото</button></div>
+ <button id="sit">Сесть на скамью</button>
+</section>
+<dialog id="album" aria-label="Фото костёла">
+ <div><button id="closeAlbum">В зал ×</button><span id="label"></span></div>
+ <img src="nave.jpg" alt="Главный неф"><img src="altar.jpg" alt="Алтарь"><img src="dome.jpg" alt="Купол">
+ <div><button id="prevPic" aria-label="Назад">←</button><span id="credit"></span><button id="nextPic" aria-label="Дальше">→</button></div>
+</dialog>
+
+<button id="trip">Маршрут</button>
+<dialog id="itinerary">
+ <div class="triphead">МИНСК　/　ВЕЛОПРОГУЛКА<button id="backTrip" aria-label="Закрыть">×</button></div>
+ <h2>Куда поедем?</h2>
+ <button id="circuit">Весь круг <span id="length"></span></button>
+ <button id="lenin">Ленина <span>Бульвар →</span></button>
+ <button id="gum">Проспект Независимости <span>ГУМ →</span></button>
+ <button id="marx">Карла Маркса <span>У поворота →</span></button>
+ <button id="homeRoute">Комсомольская <span>Обратно →</span></button>
+ <button id="oldTrip">Прежний маршрут <span>Немига →</span></button>
+</dialog>
+<button id="nearby" class="pill" hidden></button>
+<button id="life" class="pill">Город　☰</button>
+<button id="task" class="pill"></button>
+<button id="travel" class="pill">Пешком</button>
+<button id="chat" class="pill" hidden>Поговорить</button>
+<aside id="indoor"><button class="pill" id="visit"></button></aside>
+<div id="toast" hidden></div>
+<dialog id="book" aria-label="Жывы Мінск">
+<div class="mast"><strong>ЖЫВЫ МІНСК</strong><span id="cash"></span><button id="dismiss" aria-label="Закрыть">×</button></div>
+<nav id="tabs"></nav><div id="paper"></div>
+</dialog>
+<section id="lounge">
+ <div class="crest"><i>Le Gosse</i><small>РЕВОЛЮЦИОННАЯ, 2</small></div>
+ <button id="outside">На улицу ↗</button>
+ <span id="progress" aria-live="polite"></span>
+ <div id="actions"><button id="getup">Встать</button><button id="offer">Сесть за столик</button></div>
+ <section id="card" role="dialog" aria-label="Меню напитков" hidden>
+  <div><em>Le Gosse</em><h2>Что вам принести?</h2>
+  <button id="drink0">Капучино <b>→</b></button>
+  <button id="drink1">Чай с лимоном <b>→</b></button>
+  <button id="drink2">Лимонад <b>→</b></button>
+  <small>Игровое меню · Без оплаты</small>
+  <button id="cancelOrder">Пока ничего</button></div>
+ </section>
+</section>
+<script>window.onerror=()=>{document.getElementById('note').style.pointerEvents='auto';document.getElementById('note').innerHTML='Для 3D нужен WebGL 2. <strong onclick="location.href=\x27../classic/\x27">Лёгкая версия</strong>'}</script><script src="streets-fcc87f0e9672/ride.js"></script></html>
